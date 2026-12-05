@@ -3,11 +3,13 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
@@ -42,14 +44,21 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'is_customer'])->group(function () {
+    Route::get('/feedback', [FeedbackController::class, 'create'])->name('feedback.create');
+    Route::post('/feedback', [FeedbackController::class, 'store'])->name('feedback.store');
+
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
     Route::post('/cart/add', [CartController::class, 'store'])->name('cart.add');
     Route::post('/cart/buy-now', [CartController::class, 'buyNow'])->name('cart.buyNow');
+    Route::patch('/cart/update/{productId}', [CartController::class, 'update'])
+        ->whereNumber('productId')->name('cart.update');
     Route::delete('/cart/{productId}', [CartController::class, 'destroy'])
         ->whereNumber('productId')->name('cart.destroy');
 
     Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('orders.index');
+    Route::patch('/my-orders/{order}/cancel', [OrderController::class, 'cancel'])
+        ->whereNumber('order')->name('orders.cancel');
     Route::get('/my-orders/{order}', [OrderController::class, 'show'])
         ->whereNumber('order')->name('orders.show');
     Route::get('/checkout', [OrderController::class, 'create'])->name('checkout.index');
@@ -65,4 +74,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'is_admin'])->group(
     Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
         ->name('orders.updateStatus');
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::get('/feedbacks', [AdminFeedbackController::class, 'index'])->name('feedbacks.index');
+    Route::patch('/feedbacks/{id}/read', [AdminFeedbackController::class, 'update'])
+        ->whereNumber('id')->name('feedbacks.update');
 });

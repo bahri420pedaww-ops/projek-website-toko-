@@ -2,11 +2,12 @@
 @section('title', 'Profil Saya - StyleShop')
 
 @section('content')
-<section class="bg-gradient-to-b from-brand-50 to-gray-50">
-    <div class="mx-auto max-w-5xl px-4 py-10 md:py-14">
-        <p class="text-sm font-semibold uppercase tracking-widest text-brand-600">Akun Saya</p>
-        <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">Profil</h1>
-        <p class="mt-2 text-gray-600">Perbarui nama dan kata sandi akunmu.</p>
+<section class="relative overflow-hidden" style="background-image: url('/images/bg-dark.jpg'); background-size: cover; background-position: center;">
+    <div class="absolute inset-0 bg-black/50" aria-hidden="true"></div>
+    <div class="relative z-10 mx-auto max-w-5xl px-4 py-10 md:py-14">
+        <p class="text-sm font-semibold uppercase tracking-widest text-brand-500">Akun Saya</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight text-white md:text-4xl">Profil</h1>
+        <p class="mt-2 text-gray-300">Perbarui nama dan kata sandi akunmu.</p>
     </div>
 </section>
 

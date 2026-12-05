@@ -18,7 +18,7 @@ class OrderController extends Controller
     public function index(): View
     {
         return view('admin.orders.index', [
-            'orders' => Order::with('user')->latest()->paginate(20),
+            'orders' => Order::with(['user', 'items.product.primaryImage'])->latest()->paginate(20),
             'statuses' => [
                 Order::PENDING,
                 Order::PROCESSING,

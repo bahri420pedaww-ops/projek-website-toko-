@@ -19,6 +19,7 @@ class CartController extends Controller
 
         $items = collect($cart)->map(function ($quantity, $productId) use ($products) {
             return [
+                'id' => $productId,
                 'product' => $products->get($productId),
                 'quantity' => $quantity,
             ];
@@ -52,6 +53,34 @@ class CartController extends Controller
         }
 
         return redirect()->route('checkout.index');
+    }
+
+    public function update(Request $request, int $productId): RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $product = Product::active()->findOrFail($productId);
+        $cart = $request->session()->get('cart', []);
+
+        if (!array_key_exists($product->id, $cart)) {
+            return redirect()->route('cart.index')->withErrors([
+                'quantity' => 'Produk tidak ditemukan di keranjang.',
+            ]);
+        }
+
+        $quantity = (int) $validated['quantity'];
+        if ($quantity > $product->stock) {
+            return back()->withErrors([
+                'quantity' => 'Jumlah yang diminta melebihi stok produk.',
+            ])->withInput();
+        }
+
+        $cart[$product->id] = $quantity;
+        $request->session()->put('cart', $cart);
+
+        return redirect()->route('cart.index')->with('success', 'Jumlah produk berhasil diperbarui.');
     }
 
     private function addValidatedProductToCart(Request $request): ?RedirectResponse

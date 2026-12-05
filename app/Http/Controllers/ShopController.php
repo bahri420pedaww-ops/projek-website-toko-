@@ -14,7 +14,7 @@ class ShopController extends Controller
     {
         return view('home', [
             'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
-            'products' => Product::active()->with('primaryImage')->latest()->take(8)->get(),
+            'products' => Product::active()->with(['category', 'primaryImage'])->latest()->take(8)->get(),
         ]);
     }
 
@@ -59,7 +59,7 @@ class ShopController extends Controller
         abort_unless($product->is_active, 404);
 
         return view('products.show', [
-            'product' => $product->load(['category', 'images']),
+            'product' => $product->load(['category', 'primaryImage']),
         ]);
     }
 }

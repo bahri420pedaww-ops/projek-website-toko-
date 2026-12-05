@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ShippingMethod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -144,6 +145,7 @@ class OrderController extends Controller
             return $order;
         });
 
+        Cache::forget('navbar.order_count.' . $order->user_id);
         $request->session()->forget('cart');
 
         return redirect()->route('checkout.success', $order)->with('success', 'Pesanan berhasil dibuat.');
@@ -156,14 +158,74 @@ class OrderController extends Controller
         return view('checkout_success', ['order' => $order]);
     }
 
-    public function myOrders(): View
+    public function myOrders(Request $request): View
     {
-        return view('orders.index', [
-            'orders' => Order::where('user_id', auth()->id())
-                ->with('items.product')
-                ->latest()
-                ->get(),
+        $filters = $request->validate([
+            'status' => ['sometimes', 'string', Rule::in([
+                'all',
+                Order::PROCESSING,
+                Order::SHIPPED,
+                Order::COMPLETED,
+                Order::CANCELLED,
+            ])],
         ]);
+        $activeStatus = $filters['status'] ?? 'all';
+        $orders = Order::where('user_id', $request->user()->id)
+            ->with('items.product.primaryImage')
+            ->latest();
+
+        if ($activeStatus !== 'all') {
+            $orders->where('status', $activeStatus);
+        }
+
+        return view('orders.index', [
+            'orders' => $orders->paginate(10)->appends($request->all()),
+            'activeStatus' => $activeStatus,
+        ]);
+    }
+
+    public function cancel(Order $order): RedirectResponse
+    {
+        abort_unless($order->user_id === auth()->id(), 403);
+
+        $cancelled = DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (!in_array($order->status, [Order::PENDING, Order::PROCESSING], true)) {
+                return false;
+            }
+
+            $items = $order->items;
+            $products = Product::withTrashed()
+                ->whereIn('id', $items->pluck('product_id'))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $order->update(['status' => Order::CANCELLED]);
+
+            foreach ($items as $item) {
+                $products->get($item->product_id)->increment('stock', $item->quantity);
+            }
+
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'status' => Order::CANCELLED,
+                'note' => 'Pesanan dibatalkan oleh pelanggan.',
+                'changed_by' => auth()->id(),
+            ]);
+
+            return true;
+        });
+
+        if (!$cancelled) {
+            return back()->withErrors([
+                'status' => 'Pesanan ini tidak dapat dibatalkan.',
+            ]);
+        }
+
+        return redirect()->route('orders.index')
+            ->with('success', 'Pesanan berhasil dibatalkan dan stok telah dikembalikan.');
     }
 
     public function show(Order $order): View

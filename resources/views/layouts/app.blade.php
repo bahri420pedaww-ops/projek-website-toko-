@@ -6,13 +6,20 @@
     <title>@yield('title', 'StyleShop')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+          rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    </noscript>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased">
 
-    @include('partials.navbar')
+    @if (!Request::is('login'))
+        @include('partials.navbar')
+    @endif
 
     <main>
         @if (session('success'))
@@ -24,7 +31,12 @@
         @yield('content')
     </main>
 
-    @include('partials.footer')
+    @if (!Request::is('login'))
+        @include('partials.footer')
+    @endif
 
+    @if (Request::is('my-orders*'))
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @endif
 </body>
 </html>

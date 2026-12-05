@@ -6,10 +6,11 @@
     $placeholder = 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80';
 @endphp
 
-<section class="bg-brand-50">
-    <div class="max-w-6xl mx-auto px-4 py-10">
-        <h1 class="text-3xl font-bold">Koleksi Fashion Terbaik</h1>
-        <p class="mt-2 text-gray-600">Temukan produk favoritmu.</p>
+<section class="relative overflow-hidden" style="background-image: url('/images/bg-dark.jpg'); background-size: cover; background-position: center;">
+    <div class="absolute inset-0 bg-black/50" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-6xl mx-auto px-4 py-10">
+        <h1 class="text-3xl font-bold text-white">Koleksi Fashion Terbaik</h1>
+        <p class="mt-2 text-gray-300">Temukan produk favoritmu.</p>
     </div>
 </section>
 
@@ -40,10 +41,10 @@
             </form>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             @forelse ($products as $product)
                 <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-                    <a href="{{ route('products.show', $product->slug) }}" class="block h-44 overflow-hidden bg-gray-100">
+                    <a href="{{ route('products.show', $product->slug) }}" class="block h-40 overflow-hidden bg-gray-100">
                         @if ($product->primaryImage && $product->primaryImage->path)
                             <img src="{{ \Illuminate\Support\Str::startsWith($product->primaryImage->path, ['http://', 'https://']) ? $product->primaryImage->path : asset('storage/' . ltrim($product->primaryImage->path, '/')) }}"
                                  alt="{{ $product->name }}" loading="lazy"
@@ -54,7 +55,7 @@
                         @endif
                     </a>
                     <div class="p-3">
-                        <h3 class="font-semibold text-sm">{{ $product->name }}</h3>
+                        <h3 class="line-clamp-1 font-semibold text-sm">{{ $product->name }}</h3>
                         <p class="text-brand-600 font-bold text-sm mt-1">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                         <a href="{{ route('products.show', $product->slug) }}" class="inline-block mt-2 text-xs text-brand-600">Lihat produk</a>
                     </div>

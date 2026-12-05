@@ -21,15 +21,33 @@
     .ss-float { animation: ss-float 5s ease-in-out infinite; }
     .ss-float-delay { animation: ss-float 6s ease-in-out infinite; animation-delay: 1.2s; }
     .ss-dots { background-image: radial-gradient(rgba(17,24,39,.07) 1px, transparent 1px); background-size: 22px 22px; }
+    .ss-home-backdrop {
+        background-color: #f8fafc;
+        background-image:
+            radial-gradient(ellipse at 78% 16%, rgba(190, 24, 93, .2), transparent 30rem),
+            radial-gradient(ellipse at 12% 84%, rgba(100, 116, 139, .16), transparent 26rem),
+            linear-gradient(135deg, #f8fafc 0%, #ffffff 48%, #fff5f6 100%);
+    }
+    .ss-home-grid {
+        background-image: linear-gradient(rgba(71,85,105,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(71,85,105,.035) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse at center, #000 8%, transparent 78%);
+    }
 </style>
 
 {{-- ================= HERO ================= --}}
-<section class="relative overflow-hidden bg-gradient-to-b from-gray-50 via-white to-white">
-    <div class="ss-dots pointer-events-none absolute inset-0 opacity-70"></div>
-    <div class="pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-brand-600/15 blur-3xl"></div>
-    <div class="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-gray-900/5 blur-3xl"></div>
+<section class="ss-home-backdrop relative overflow-hidden">
+    <div class="ss-home-grid pointer-events-none absolute inset-0 opacity-80" aria-hidden="true"></div>
+    <div class="ss-dots pointer-events-none absolute inset-0 opacity-35" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-rose-300/30 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-40 bottom-[-8rem] h-[28rem] w-[28rem] rounded-full bg-slate-400/15 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-32 -top-40 z-0 h-[34rem] w-[34rem] rounded-full border border-brand-600/10" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-20 -top-28 z-0 h-[28rem] w-[28rem] rounded-full border border-brand-600/10" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-8 -top-16 z-0 h-[22rem] w-[22rem] rounded-full border border-white/70 bg-white/10" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-16 left-[12%] z-0 h-40 w-40 rotate-12 rounded-[2rem] border border-brand-600/10 bg-gradient-to-br from-brand-600/15 to-white/10 blur-[1px]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute left-[46%] top-16 z-0 hidden h-16 w-16 rotate-45 rounded-2xl border border-brand-600/15 bg-white/30 shadow-lg shadow-brand-900/5 backdrop-blur sm:block" aria-hidden="true"></div>
 
-    <div class="ss-container relative py-14 sm:py-20 lg:py-24">
+    <div class="ss-container relative z-10 py-14 sm:py-20 lg:py-24">
         <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
 
             {{-- Teks --}}
@@ -220,12 +238,12 @@
             <p class="mt-3 text-sm text-gray-500 sm:text-base">Temukan favoritmu hari ini</p>
         </div>
 
-        <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($products as $product)
             <article class="group flex flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-gray-300/50">
 
                 {{-- Gambar --}}
-                <a href="{{ route('products.show', $product) }}" class="relative block aspect-[4/5] overflow-hidden bg-gray-100">
+                <a href="{{ route('products.show', $product) }}" class="relative block h-48 overflow-hidden bg-gray-100">
                     @if ($product->primaryImage && $product->primaryImage->path)
                         <img src="{{ \Illuminate\Support\Str::startsWith($product->primaryImage->path, ['http://', 'https://']) ? $product->primaryImage->path : asset('storage/' . ltrim($product->primaryImage->path, '/')) }}"
                              alt="{{ $product->name }}" loading="lazy"
@@ -245,9 +263,9 @@
                 </a>
 
                 {{-- Info --}}
-                <div class="flex flex-1 flex-col p-5 sm:p-6">
+                <div class="flex flex-1 flex-col p-4">
                     <a href="{{ route('products.show', $product) }}" class="block">
-                        <h3 class="line-clamp-2 min-h-[3rem] text-lg font-semibold leading-snug text-gray-900 transition-colors duration-300 group-hover:text-brand-600">
+                        <h3 class="line-clamp-1 min-h-[1.5rem] text-lg font-semibold leading-snug text-gray-900 transition-colors duration-300 group-hover:text-brand-600">
                             {{ $product->name }}
                         </h3>
                     </a>
@@ -257,7 +275,7 @@
                     </p>
 
                     {{-- Tombol: [ikon keranjang] [Beli Langsung mengisi sisa lebar] --}}
-                    <div class="mt-auto grid grid-cols-[3rem_minmax(0,1fr)] gap-2 pt-6">
+                    <div class="mt-auto grid grid-cols-[3rem_minmax(0,1fr)] gap-2 pt-5">
 
                         <form action="{{ route('cart.store') }}" method="POST" class="min-w-0">
                             @csrf
@@ -278,7 +296,7 @@
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                             <input type="hidden" name="quantity" value="1">
                             <button type="submit"
-                                    class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition duration-300 hover:bg-brand-700 hover:shadow-xl hover:shadow-brand-600/40 focus:outline-none focus:ring-4 focus:ring-brand-600/30 active:scale-[0.98]">
+                                    class="flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-2 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition duration-300 hover:bg-brand-700 hover:shadow-xl hover:shadow-brand-600/40 focus:outline-none focus:ring-4 focus:ring-brand-600/30 active:scale-[0.98] lg:text-xs">
                                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
                                 </svg>

@@ -58,6 +58,9 @@
                         <a href="{{ route('admin.products.index') }}" class="hidden whitespace-nowrap transition hover:text-brand-600 sm:inline">Admin</a>
                     @endif
                     <a href="{{ route('profile.edit') }}" class="whitespace-nowrap font-medium transition hover:text-brand-600">Profil</a>
+                    @if (auth()->user()->role === 'customer')
+                        <a href="{{ route('feedback.create') }}" class="whitespace-nowrap font-medium transition hover:text-brand-600">Bantuan</a>
+                    @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="whitespace-nowrap rounded-lg bg-gray-100 px-3 py-2 font-medium transition hover:bg-gray-200 sm:px-4">Keluar</button>

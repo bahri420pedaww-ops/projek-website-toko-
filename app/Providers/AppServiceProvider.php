@@ -2,7 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\Order;
+use App\Models\Feedback;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,14 +29,28 @@ class AppServiceProvider extends ServiceProvider
                     return max(0, (int) $quantity);
                 }, $cart))
                 : 0;
-            $orderCount = auth()->check() && auth()->user()->role === 'customer'
-                ? Order::where('user_id', auth()->id())->count()
+            $user = auth()->user();
+            $orderCount = $user && $user->role === 'customer'
+                ? Cache::remember('navbar.order_count.' . $user->getKey(), now()->addMinute(), function () use ($user) {
+                    return $user->orders()->count();
+                })
                 : 0;
 
             $view->with([
                 'cartCount' => $cartCount,
                 'orderCount' => $orderCount,
             ]);
+        });
+
+        View::composer('layouts.admin', function ($view) {
+            $user = auth()->user();
+            $unreadFeedbacksCount = $user && $user->role === 'admin'
+                ? Cache::remember('admin.unread_feedbacks_count', now()->addMinute(), function () {
+                    return Feedback::where('status', 'unread')->count();
+                })
+                : 0;
+
+            $view->with('unreadFeedbacksCount', $unreadFeedbacksCount);
         });
     }
 }

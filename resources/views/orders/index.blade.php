@@ -2,15 +2,46 @@
 @section('title', 'Pesanan Saya - StyleShop')
 
 @section('content')
-<section class="bg-gradient-to-b from-brand-50 to-gray-50">
-    <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-        <p class="text-sm font-semibold uppercase tracking-widest text-brand-600">Akun Saya</p>
-        <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">Pesanan Saya</h1>
-        <p class="mt-2 text-gray-600">Lihat daftar pesanan dan barang yang sudah kamu pesan.</p>
+<section class="relative overflow-hidden" style="background-image: url('/images/bg-dark.jpg'); background-size: cover; background-position: center;">
+    <div class="absolute inset-0 bg-black/50" aria-hidden="true"></div>
+    <div class="relative z-10 mx-auto max-w-6xl px-4 py-10 md:py-14">
+        <p class="text-sm font-semibold uppercase tracking-widest text-brand-500">Akun Saya</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight text-white md:text-4xl">Pesanan Saya</h1>
+        <p class="mt-2 text-gray-300">Lihat daftar pesanan dan barang yang sudah kamu pesan.</p>
     </div>
 </section>
 
 <section class="mx-auto max-w-6xl space-y-5 px-4 py-8 md:py-12">
+    @php
+        $statusTabs = [
+            'all' => 'Semua',
+            'processing' => 'Dikemas',
+            'shipped' => 'Dikirim',
+            'completed' => 'Selesai',
+            'cancelled' => 'Dibatalkan',
+        ];
+    @endphp
+    <div class="-mx-4 overflow-x-auto px-4">
+        <nav class="flex w-max gap-2 whitespace-nowrap" aria-label="Filter status pesanan">
+            @foreach ($statusTabs as $status => $label)
+                <a href="{{ route('orders.index', ['status' => $status]) }}"
+                   @class([
+                       'rounded-lg px-4 py-2',
+                       'bg-brand-600 font-semibold text-white' => $activeStatus === $status,
+                       'border border-gray-200 bg-white font-medium text-gray-600 hover:bg-gray-50' => $activeStatus !== $status,
+                   ])>
+                    {{ $label }}
+                </a>
+            @endforeach
+        </nav>
+    </div>
+
+    @if ($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     @forelse ($orders as $order)
         @php
             $statusColors = [
@@ -61,7 +92,17 @@
                 @endforelse
             </div>
 
-            <footer class="flex justify-end border-t border-gray-100 px-5 py-4 sm:px-6">
+            <footer class="flex flex-col-reverse gap-3 border-t border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                @if (in_array($order->status, ['pending', 'processing'], true))
+                    <form class="cancel-order-form" action="{{ route('orders.cancel', $order->id) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit"
+                                class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-100 sm:w-auto">
+                            Batalkan Pesanan
+                        </button>
+                    </form>
+                @endif
                 <a href="{{ route('orders.show', $order->id) }}"
                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100">
                     Lihat Detail
@@ -85,5 +126,29 @@
             </a>
         </div>
     @endforelse
+    @if ($orders->hasPages())
+        <div>{{ $orders->links() }}</div>
+    @endif
 </section>
+<script>
+    document.querySelectorAll('.cancel-order-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Batalkan Pesanan?',
+                text: 'Stok barang akan dikembalikan ke toko. Tindakan ini tidak dapat diurungkan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b91c1c',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Ya, Batalkan',
+                cancelButtonText: 'Kembali',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
 @endsection

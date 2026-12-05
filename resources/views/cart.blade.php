@@ -14,25 +14,33 @@
         {{-- DAFTAR ITEM --}}
         <div class="space-y-4 lg:col-span-2">
             @foreach ($items as $item)
+            @php
+                $product = data_get($item, 'product');
+                $itemId = data_get($item, 'id');
+                $quantity = data_get($item, 'quantity');
+                $imagePath = data_get($product, 'primaryImage.path');
+            @endphp
             <div class="flex gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:gap-6 sm:p-5">
 
                 <div class="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:h-32 sm:w-32">
-                    <img src="{{ asset('storage/' . $item->product->image) }}"
-                         alt="{{ $item->product->name }}"
-                         class="h-full w-full object-cover">
+                    @if ($imagePath)
+                        <img src="{{ \Illuminate\Support\Str::startsWith($imagePath, ['http://', 'https://']) ? $imagePath : asset('storage/' . ltrim($imagePath, '/')) }}"
+                             alt="{{ data_get($product, 'name') }}"
+                             class="h-full w-full object-cover">
+                    @endif
                 </div>
 
                 <div class="flex min-w-0 flex-1 flex-col">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <h3 class="line-clamp-2 text-base font-semibold text-gray-900 sm:text-lg">{{ $item->product->name }}</h3>
+                            <h3 class="line-clamp-2 text-base font-semibold text-gray-900 sm:text-lg">{{ data_get($product, 'name') }}</h3>
                             <p class="mt-1 text-sm text-gray-500">
-                                Rp {{ number_format($item->product->price, 0, ',', '.') }} / pcs
+                                Rp {{ number_format(data_get($product, 'price'), 0, ',', '.') }} / pcs
                             </p>
                         </div>
 
                         {{-- Hapus --}}
-                        <form action="{{ route('cart.destroy', $item->id) }}" method="POST">
+                        <form action="{{ route('cart.destroy', $itemId) }}" method="POST">
                             @csrf
                             @method('DELETE')
                             <button type="submit" title="Hapus item" aria-label="Hapus item"
@@ -46,10 +54,10 @@
 
                     <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
                         {{-- Ubah jumlah --}}
-                        <form action="{{ route('cart.update', $item->id) }}" method="POST" class="flex items-center gap-2">
+                        <form action="{{ route('cart.update', $itemId) }}" method="POST" class="flex items-center gap-2">
                             @csrf
                             @method('PATCH')
-                            <input type="number" name="quantity" value="{{ $item->quantity }}" min="1"
+                            <input type="number" name="quantity" value="{{ $quantity }}" min="1"
                                    class="h-10 w-20 rounded-xl border border-gray-200 bg-white text-center text-sm font-semibold text-gray-900 shadow-sm focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/10">
                             <button type="submit"
                                     class="h-10 rounded-xl border border-gray-200 px-3 text-sm font-medium text-gray-700 transition hover:border-gray-900 hover:text-gray-900">
@@ -58,7 +66,7 @@
                         </form>
 
                         <p class="text-lg font-bold text-gray-900">
-                            Rp {{ number_format($item->product->price * $item->quantity, 0, ',', '.') }}
+                            Rp {{ number_format(data_get($product, 'price') * $quantity, 0, ',', '.') }}
                         </p>
                     </div>
                 </div>

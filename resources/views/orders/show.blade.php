@@ -48,6 +48,12 @@
 </section>
 
 <section class="mx-auto max-w-6xl px-4 pt-8 md:pt-12">
+    @if ($errors->any())
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
         <h2 class="text-lg font-bold text-gray-900">Status Pelacakan</h2>
 
@@ -211,12 +217,45 @@
         </aside>
     </div>
 
-    <a href="{{ route('orders.index') }}"
-       class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-brand-600 hover:text-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100">
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7 7-7M3 12h18"/>
-        </svg>
-        Kembali ke Pesanan Saya
-    </a>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <a href="{{ route('orders.index') }}"
+           class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-brand-600 hover:text-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7 7-7M3 12h18"/>
+            </svg>
+            Kembali ke Pesanan Saya
+        </a>
+        @if (in_array($order->status, ['pending', 'processing'], true))
+            <form class="cancel-order-form" action="{{ route('orders.cancel', $order->id) }}" method="POST">
+                @csrf
+                @method('PATCH')
+                <button type="submit"
+                        class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-100 sm:w-auto">
+                    Batalkan Pesanan
+                </button>
+            </form>
+        @endif
+    </div>
 </section>
+<script>
+    document.querySelectorAll('.cancel-order-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Batalkan Pesanan?',
+                text: 'Stok barang akan dikembalikan ke toko. Tindakan ini tidak dapat diurungkan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b91c1c',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Ya, Batalkan',
+                cancelButtonText: 'Kembali',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
 @endsection
