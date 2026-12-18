@@ -109,5 +109,8 @@
             </main>
         </div>
     </div>
+    @if (Request::is('admin/products*'))
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @endif
 </body>
 </html>

@@ -56,7 +56,8 @@
                             <td class="px-6 py-4">
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('admin.products.edit', $product) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Edit</a>
-                                    <form action="{{ route('admin.products.destroy', $product) }}" method="POST" onsubmit="return confirm('Hapus produk ini?')">
+                                    <form class="delete-product-form" action="{{ route('admin.products.destroy', $product) }}" method="POST"
+                                          data-product-name="{{ $product->name }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="rounded-lg border border-rose-100 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">Hapus</button>
@@ -80,4 +81,25 @@
         @endif
     </div>
 </div>
+<script>
+    document.querySelectorAll('.delete-product-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Hapus produk?',
+                text: `Produk "${form.dataset.productName}" akan dihapus dari katalog.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b3122d',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, hapus',
+                cancelButtonText: 'Batal',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
 @endsection

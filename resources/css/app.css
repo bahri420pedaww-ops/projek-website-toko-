@@ -1,3 +1,97 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html.dark {
+    color-scheme: dark;
+}
+
+html.dark body {
+    background-color: #0b1120;
+    color: #e2e8f0;
+}
+
+html.dark .bg-white {
+    background-color: #111827;
+}
+
+html.dark .bg-white\/80,
+html.dark .bg-white\/95 {
+    background-color: rgb(15 23 42 / 85%);
+}
+
+html.dark .bg-gray-50 {
+    background-color: #0f172a;
+}
+
+html.dark .bg-gray-50\/60 {
+    background-color: rgb(15 23 42 / 60%);
+}
+
+html.dark .bg-gray-100 {
+    background-color: #1e293b;
+}
+
+html.dark .bg-gray-200 {
+    background-color: #334155;
+}
+
+html.dark .bg-gray-800 {
+    background-color: #1e293b;
+}
+
+html.dark .bg-gray-900 {
+    background-color: #020617;
+}
+
+html.dark .bg-brand-50 {
+    background-color: #3f1722;
+}
+
+html.dark .text-gray-900 {
+    color: #f8fafc;
+}
+
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-gray-600 {
+    color: #cbd5e1;
+}
+
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+    color: #94a3b8;
+}
+
+html.dark .text-brand-600 {
+    color: #fb7185;
+}
+
+html.dark .text-brand-700 {
+    color: #fda4af;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-200 {
+    border-color: #334155;
+}
+
+html.dark .border-gray-300 {
+    border-color: #475569;
+}
+
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #334155;
+}
+
+html.dark .ss-home-backdrop {
+    background-color: #0b1120;
+    background-image:
+        radial-gradient(ellipse at 78% 16%, rgba(190, 24, 93, .2), transparent 30rem),
+        radial-gradient(ellipse at 12% 84%, rgba(100, 116, 139, .12), transparent 26rem),
+        linear-gradient(135deg, #0b1120 0%, #111827 48%, #1f1720 100%);
+}
+
+html.dark .bg-gradient-to-b.from-brand-50.to-gray-50 {
+    background-image: linear-gradient(to bottom, #3f1722, #0f172a);
+}
