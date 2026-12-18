@@ -1,10 +1,13 @@
-{{-- PLACEHOLDER (backend). Pesan dari backend: session 'success', 'warning', 'error' --}}
-@if (session('success'))
-    <div class="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-800">{{ session('success') }}</div>
-@endif
-@if (session('warning'))
-    <div class="mb-4 rounded-md bg-yellow-50 p-4 text-sm text-yellow-800">{{ session('warning') }}</div>
-@endif
-@if (session('error'))
-    <div class="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-800">{{ session('error') }}</div>
-@endif
+{{-- Pesan dari backend: session 'success', 'warning', 'error' --}}
+@foreach ([
+    'success' => 'border-green-200 bg-green-50 text-green-700',
+    'warning' => 'border-amber-200 bg-amber-50 text-amber-800',
+    'error'   => 'border-red-200 bg-red-50 text-red-700',
+] as $type => $classes)
+    @if (session($type))
+        <div role="{{ $type === 'error' ? 'alert' : 'status' }}"
+             class="mb-6 rounded-xl border px-4 py-3 text-sm font-medium {{ $classes }}">
+            {{ session($type) }}
+        </div>
+    @endif
+@endforeach

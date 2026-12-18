@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -40,10 +41,15 @@ class OrderController extends Controller
         if ($returnedFromPayment && $order->status === Order::PENDING) {
             try {
                 $this->payments->syncLatest($order);
-                $order = $this->findOrder($request, $orderCode);
             } catch (Throwable $e) {
+                Log::warning("Sinkron status pembayaran {$order->order_code} gagal: " . $e->getMessage(), [
+                    'exception' => get_class($e),
+                ]);
                 session()->now('warning', 'Status pembayaran belum bisa dicek otomatis. Gunakan tombol "Cek status pembayaran".');
             }
+
+            // Muat ulang walau ada galat: pembayaran mungkin sudah tercatat sebelum galat terjadi
+            $order = $this->findOrder($request, $orderCode);
         }
 
         // Halaman dimuat ulang oleh pembaruan otomatis (?diperbarui=1) atau setelah kembali dari pembayaran

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CheckoutController;
+use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\OrderActionController;
 use App\Http\Controllers\Shop\OrderController;
 use App\Http\Controllers\Shop\ProductController;
@@ -11,6 +12,9 @@ use Illuminate\Support\Facades\Route;
 | Route toko. Dimuat dari routes/web.php lewat: require __DIR__.'/shop.php';
 | "throttle:X,1" = maksimal X permintaan per menit per pengguna/alamat IP (mencegah penyalahgunaan).
 */
+
+// ---- Beranda (menggantikan halaman "welcome" bawaan Laravel) ----
+Route::get('/', HomeController::class)->name('home');
 
 // ---- Katalog (publik, tanpa login) ----
 Route::prefix('produk')->name('shop.products.')->group(function () {

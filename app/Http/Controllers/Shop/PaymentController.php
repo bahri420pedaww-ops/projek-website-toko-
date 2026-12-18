@@ -10,6 +10,7 @@ use App\Support\OrderStatus;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class PaymentController extends Controller
@@ -90,10 +91,16 @@ class PaymentController extends Controller
         if ($order->status === Order::PENDING && Cache::add("order-sync:{$order->id}", 1, 4)) {
             try {
                 $this->payments->syncLatest($order);
-                $order->refresh();
             } catch (Throwable $e) {
-                // Diabaikan: pengecekan berikutnya, webhook, atau tombol cek manual tetap bisa dipakai
+                // Tidak mengganggu pembeli (pengecekan berikutnya, webhook, atau tombol cek manual
+                // tetap bisa dipakai), tetapi dicatat supaya penyebabnya bisa dilacak di laravel.log.
+                Log::warning("Sinkron status pembayaran {$order->order_code} gagal: " . $e->getMessage(), [
+                    'exception' => get_class($e),
+                ]);
             }
+
+            // Selalu muat ulang: status bisa saja sudah berubah walau ada galat setelahnya
+            $order->refresh();
         }
 
         return response()->json([

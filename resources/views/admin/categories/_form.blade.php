@@ -1,4 +1,4 @@
-{{-- PLACEHOLDER (backend). Variabel: $parents, opsional $category --}}
+{{-- Variabel: $parents, opsional $category --}}
 @php $category = $category ?? null; @endphp
 
 <div>
@@ -11,7 +11,7 @@
 <div>
     <x-input-label for="parent_id" value="Kategori Induk (opsional)" />
     <select id="parent_id" name="parent_id"
-            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
         <option value="">- Tidak ada (kategori utama) -</option>
         @foreach ($parents as $parent)
             <option value="{{ $parent->id }}" @selected(old('parent_id', $category?->parent_id) == $parent->id)>
@@ -26,8 +26,8 @@
     <input type="hidden" name="is_active" value="0">
     <label class="inline-flex items-center">
         <input type="checkbox" name="is_active" value="1"
-               class="rounded border-gray-300 text-indigo-600 shadow-sm"
+               class="rounded border-slate-300 text-indigo-600 shadow-sm"
                @checked(old('is_active', $category?->is_active ?? true))>
-        <span class="ms-2 text-sm text-gray-600">Aktif</span>
+        <span class="ms-2 text-sm text-slate-600">Aktif</span>
     </label>
 </div>

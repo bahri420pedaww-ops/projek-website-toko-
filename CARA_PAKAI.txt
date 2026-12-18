@@ -1,46 +1,34 @@
-PAKET FINISHING
+UI LANGKAH 1 DARI 6: DASAR TAMPILAN (layout, header, footer, beranda)
 
-Isi:
-  - README.md dan .env.example baru (untuk teman satu tim dan penilai)
-  - Halaman error berbahasa Indonesia (403, 404, 419, 429, 500, 503)
-  - Pembatas laju permintaan (throttle) pada checkout, keranjang, pembayaran, dan webhook
-  - Perintah php artisan shop:create-admin (membuat admin dengan password pilihanmu sendiri)
-  - docs/PANDUAN_UJI.md (skenario uji untuk laporan) dan docs/CHECKLIST_PRODUKSI.md
+Yang berubah: gaya global, header (pencarian, keranjang, menu akun), footer, pesan notifikasi,
+halaman masuk/daftar (panel merek), halaman Akun Saya, panel admin (sidebar), dan BERANDA baru.
+Halaman lain (katalog, keranjang, dst.) masih tampilan lama, dan akan dibuat di langkah berikutnya.
 
-1. git status harus "working tree clean" (commit dulu kalau belum).
-
+1. git status harus "working tree clean". Disarankan buat cabang baru agar aman:
+       git checkout -b ui-desain
 2. Ekstrak zip ke folder projek (C:\laragon\www\Website-Penjualan-Toko).
-   Pilih REPLACE untuk:
-       README.md
-       .env.example
-       routes\shop.php
-       routes\payment.php
-   (README.md adalah bawaan Laravel yang diganti dokumentasi projekmu. .env.example hanya berisi
-   isian kosong, TIDAK berisi kunci rahasia. Kedua routes hanya DITAMBAH pembatas laju.)
-   File baru: app\Console\Commands\CreateAdmin.php, resources\views\errors\*, dan docs\*.
-
-3. Buka README.md dan isi nama pembagian kerja pada baris "Pembagian kerja".
-
-4. Terminal Laragon (folder projek):
+   Pilih REPLACE untuk semua file yang ditanyakan. Yang ditimpa adalah file placeholder
+   buatan saya: resources\css\app.css, layouts\app.blade.php, layouts\guest.blade.php,
+   dashboard.blade.php, shop\layout.blade.php, shop\_flash.blade.php, components\primary-button.blade.php,
+   routes\shop.php. Kalau teman (frontend) sudah mengubah file-file itu, kabari dia dulu.
+3. Buka routes/web.php. HAPUS blok halaman welcome bawaan (supaya beranda baru yang tampil):
+       Route::get('/', function () {
+           return view('welcome');
+       });
+4. Terminal Laragon:
        php artisan optimize:clear
-       php artisan list shop
-   Harus muncul shop:create-admin dan shop:test-mail.
-
-5. TES
-   a. /halaman-tidak-ada -> halaman 404 berbahasa Indonesia.
-   b. Login sebagai pembeli, buka /admin -> halaman 403 berbahasa Indonesia.
-   c. Buat admin sungguhan:
-          php artisan shop:create-admin emailkamu@gmail.com --name="Nama Kamu"
-      (kamu diminta mengetik password dua kali; ketikan tidak terlihat di layar.)
-      Login memakai akun itu lalu buka /admin.
-   d. Pembatas laju: php artisan route:list --path=pesanan menunjukkan middleware throttle, atau
-      klik "Buat Pesanan" lebih dari 10 kali dalam semenit -> halaman 429.
-   e. Jalankan seluruh skenario di docs/PANDUAN_UJI.md dan isi kolom Hasil.
-
-6. Commit dan push:
+       php artisan route:list --name=home
+   Hentikan "npm run dev" (Ctrl+C) lalu jalankan lagi: npm run dev
+   (Tailwind perlu dimuat ulang agar kelas gaya yang baru ikut terbentuk.)
+5. Tes:
+   a. Buka /  -> beranda baru: hero, empat keunggulan, kategori, produk terbaru.
+   b. Header: logo, kolom cari, tombol Masuk/Daftar (tamu) atau keranjang dan menu akun (sudah masuk).
+      Perkecil jendela browser: muncul tombol menu (tiga garis) dan panel menu.
+   c. /login dan /register -> tampilan dua kolom dengan panel biru-ungu di kiri.
+   d. Login lalu buka /dashboard -> halaman Akun Saya berisi kartu pintasan.
+   e. Login sebagai admin lalu buka /admin -> sidebar gelap di kiri, isi halaman di kanan.
+   f. Tampilan polos tanpa warna? Berarti "npm run dev" belum berjalan.
+6. Commit:
        git add .
-       git commit -m "Finishing: dokumentasi, halaman error, pembatas laju, perintah buat admin"
+       git commit -m "UI langkah 1: layout, header, footer, beranda"
        git push
-   Pastikan git status TIDAK menampilkan file .env.
-
-7. Gabungkan ke main (lihat penjelasan di jawaban).
